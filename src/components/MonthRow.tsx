@@ -1,7 +1,7 @@
 import DayRings from "./DayRings";
 
 function dayOfMonth(dateStr: string): number {
-  if (!dateStr || typeof dateStr !== "string") return 0;
+  
   const d = new Date(dateStr);
   return isNaN(d.getTime()) ? 0 : d.getDate();
 }

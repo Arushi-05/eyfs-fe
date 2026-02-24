@@ -1,12 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useLogin } from "@/src/hooks/useLogin";
+import { useLogin, useAuth } from "@/src/hooks/useLogin";
+
+function getLoginErrorMessage(error: unknown): string {
+  const err = error as { response?: { status?: number; data?: { message?: string } }; message?: string };
+  if (err?.response?.status === 401) return "Invalid email or password";
+  if (err?.response?.status === 404) return "Login endpoint not found – check backend routes";
+  if (err?.message?.includes("Network") || err?.message?.includes("ERR_")) return "Cannot reach server – is the backend running at localhost:4000?";
+  return err?.response?.data?.message || err?.message || "Invalid credentials";
+}
 
 export default function LoginPage() {
   const router = useRouter();
+  const { isLoggedIn, isLoading } = useAuth();
   const { mutate, isPending, error } = useLogin();
+
+  useEffect(() => {
+    if (!isLoading && isLoggedIn) {
+      router.replace("/");
+    }
+  }, [isLoading, isLoggedIn, router]);
   
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -20,6 +35,14 @@ export default function LoginPage() {
           router.push("/"); 
         },
       }
+    );
+  }
+
+  if (isLoading || isLoggedIn) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-black text-white">
+        <span className="text-gray-500">Loading...</span>
+      </main>
     );
   }
 
@@ -61,7 +84,7 @@ export default function LoginPage() {
 
         {error && (
           <p className="text-red-400 text-sm text-center">
-            Invalid credentials
+            {getLoginErrorMessage(error)}
           </p>
         )}
       </form>

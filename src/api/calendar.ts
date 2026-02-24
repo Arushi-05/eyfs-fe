@@ -4,11 +4,17 @@ export type CalendarHabit = { habitId: number; completed: boolean };
 export type CalendarDay = { date: string; habits: CalendarHabit[] };
 
 function isCompleted(entry: Record<string, unknown>): boolean {
-  if (typeof entry.completed === "boolean") return entry.completed;
-  if (typeof (entry as { isCompleted?: boolean }).isCompleted === "boolean")
-    return (entry as { isCompleted: boolean }).isCompleted;
-  if ((entry as { completedAt?: unknown }).completedAt != null) return true;
-  return false;
+  const e = entry as {
+    completed?: unknown
+    isCompleted?: unknown
+    completedAt?: unknown
+  }
+
+  if (typeof e.completed === "boolean") return e.completed
+  if (typeof e.isCompleted === "boolean") return e.isCompleted
+  if (e.completedAt != null) return true
+
+  return false
 }
 
 function habitIdOf(entry: Record<string, unknown>): number {
@@ -69,3 +75,4 @@ export async function fetchHabitCalendar(year: number, month: number): Promise<C
   );
   return normalizeCalendarResponse(res.data);
 }
+

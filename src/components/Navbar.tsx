@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Navbar,
   NavBody,
@@ -12,6 +13,7 @@ import {
 } from "@/src/components/NavbarComp";
 import { useState } from "react";
 import { motion } from "motion/react";
+import { useAuth, useLogout } from "@/src/hooks/useLogin";
 
 const MONTH_NAMES = [
   "Jan", "Feb", "Mar", "Apr", "May", "Jun",
@@ -40,6 +42,8 @@ export function NavbarComp({
   const day = dayProp;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [hovered, setHovered] = useState<ViewMode | null>(null);
+  const { isLoggedIn } = useAuth();
+  const { mutate: logout, isPending: isLoggingOut } = useLogout();
 
   const views: { mode: ViewMode; label: string }[] = [
     { mode: "year", label: `Year ${year}` },
@@ -78,8 +82,21 @@ export function NavbarComp({
             ))}
           </div>
           <div className="flex items-center gap-4">
-            <NavbarButton variant="secondary">Login</NavbarButton>
-            <NavbarButton variant="primary">Book a call</NavbarButton>
+            {isLoggedIn ? (
+              <NavbarButton
+                as="button"
+                onClick={() => logout()}
+                disabled={isLoggingOut}
+                variant="secondary"
+              >
+                {isLoggingOut ? "Logging out..." : "Logout"}
+              </NavbarButton>
+            ) : (
+              <NavbarButton as={Link} href="/login" variant="secondary">
+                Login
+              </NavbarButton>
+            )}
+            <NavbarButton as={Link} href="/profile" variant="primary">View Profile</NavbarButton>
           </div>
         </NavBody>
 
@@ -107,13 +124,30 @@ export function NavbarComp({
               </button>
             ))}
             <div className="flex w-full flex-col gap-4">
-              <NavbarButton
-                onClick={() => setIsMobileMenuOpen(false)}
-                variant="primary"
-                className="w-full"
-              >
-                Login
-              </NavbarButton>
+              {isLoggedIn ? (
+                <NavbarButton
+                  as="button"
+                  onClick={() => {
+                    logout();
+                    setIsMobileMenuOpen(false);
+                  }}
+                  disabled={isLoggingOut}
+                  variant="secondary"
+                  className="w-full"
+                >
+                  {isLoggingOut ? "Logging out..." : "Logout"}
+                </NavbarButton>
+              ) : (
+                <NavbarButton
+                  as={Link}
+                  href="/login"
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  variant="secondary"
+                  className="w-full"
+                >
+                  Login
+                </NavbarButton>
+              )}
               <NavbarButton
                 onClick={() => setIsMobileMenuOpen(false)}
                 variant="primary"
